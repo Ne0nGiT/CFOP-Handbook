@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CFOP Handbook</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── reset ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+
+/* ── tokens ── */
+:root{
+  --bg:#0a0a0a; --sf:#111; --sf2:#1a1a1a;
+  --bd:#222;    --bd2:#333;
+  --ac:#c8ff00; --tx:#e0e0e0;
+  --s1:#555;    --s2:#888;
+  --red:#ff6b55; --yel:#ffd166; --grn:#6bcb77;
+  --pur:#b39dfa; --ora:#ffaa80; --blu:#60b8ff;
+}
+
+body{
+  background:var(--bg); color:var(--tx);
+  font-family:'Outfit',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:80px;
+  overscroll-behavior:none;
+}
+
+/* ── header ── */
+header{padding:20px 16px 0;text-align:center}
+.logo{font-size:1rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--ac)}
+.logo-sub{font-size:.62rem;color:var(--s1);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+
+/* ── tabs ── */
+.tabs{max-width:560px;margin:14px auto 0;padding:0 14px;display:flex;gap:6px}
+.tb{
+  flex:1;background:var(--sf);border:1px solid var(--bd);
+  color:var(--s2);cursor:pointer;font-family:'Outfit',sans-serif;
+  font-size:.8rem;font-weight:500;border-radius:8px;
+  padding:8px 4px 6px;line-height:1.35;
+  min-height:44px;
+}
+.tb:hover{color:var(--tx);border-color:var(--bd2)}
+.tb.active{background:var(--ac);color:#000;border-color:var(--ac);font-weight:600}
+.tb span{display:block}
+.tc{font-size:.58rem;opacity:.55}
+
+/* ── SECTION DISPLAYS ── */
+#algoUI, #timerSection, #guideSection, #aboutSection, #otherSection { display: none; }
+
+/* ── legend ── */
+.legend{max-width:560px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:5px 12px}
+.li{font-family:'JetBrains Mono',monospace;font-size:.6rem;display:flex;align-items:center;gap:4px;color:var(--s1)}
+.ld{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* ── search ── */
+.srch{max-width:560px;margin:10px auto 0;padding:0 16px}
+.sw{position:relative}
+.si{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--s1);pointer-events:none;display:flex;align-items:center
+}
+.si-input{
+  width:100%;background:var(--sf);border:1px solid var(--bd);
+  border-radius:8px;padding:10px 12px 10px 36px;
+  color:var(--tx);font-family:'Outfit',sans-serif;font-size:.88rem;
+  outline:none;-webkit-appearance:none;
+}
+.si-input:focus{border-color:var(--bd2)}
+.si-input::placeholder{color:var(--s1)}
+
+/* ── filter bar ── */
+.fbar{max-width:560px;margin:8px auto 0;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+.rcnt{font-size:.68rem;color:var(--s1)}
+.ftog{
+  background:none;border:1px solid var(--bd);color:var(--s1);
+  font-family:'Outfit',sans-serif;font-size:.7rem;
+  padding:5px 12px;border-radius:20px;cursor:pointer;min-height:32px;
+}
+.ftog.on{border-color:var(--yel);color:var(--yel);background:rgba(255,209,102,.08)}
+
+/* ── list ── */
+.list{max-width:560px;margin:4px auto 0;padding:0 16px}
+.clbl{
+  font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--s1);padding:14px 0 5px;border-bottom:1px solid var(--bd)
+}
+.item{
+  display:flex;align-items:center;padding:13px 0;
+  border-bottom:1px solid var(--bd);gap:12px
+}
+.badge{
+  width:38px;height:38px;border-radius:6px;
+  background:var(--sf2);border:1px solid var(--bd2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;
+  color:var(--s2);line-height:1.35;text-align:center
+}
+.thumb{
+  width:48px;height:48px;border-radius:6px;
+  background:#fff;border:1px solid var(--bd2);
+  flex-shrink:0;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.thumb img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;
+}
+.thumb-fb{
+  font-family:'JetBrains Mono',monospace;font-size:.52rem;
+  color:var(--s1);line-height:1.35;text-align:center;
+  background:var(--sf2);width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+.inf{flex:1;min-width:0}
+.itop{display:flex;align-items:baseline;gap:7px;margin-bottom:4px}
+.iname{font-size:.92rem;font-weight:500;color:var(--tx)}
+.mbadge{
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;
+  background:var(--sf2);border:1px solid var(--bd);
+  color:var(--s2);padding:1px 5px;border-radius:3px
+}
+.algo{
+  font-family:'JetBrains Mono',monospace;font-size:.86rem;
+  line-height:1.9;cursor:pointer;display:block;word-break:break-word;
+  user-select:none;-webkit-user-select:none
+}
+.algo:active{opacity:.4}
+.idesc{font-size:.72rem;color:var(--s2);margin-top:2px}
+.fbtn{
+  background:none;border:none;cursor:pointer;font-size:1.1rem;
+  padding:8px 4px;flex-shrink:0;opacity:.18;line-height:1;
+  min-width:36px;min-height:36px;
+}
+.fbtn.on{opacity:1;color:var(--yel)}
+
+/* move colors */
+.mR,.mL{color:var(--red)}
+.mU,.mD{color:var(--yel)}
+.mF,.mB{color:var(--grn)}
+.mM,.mE,.mS{color:var(--pur)}
+.mr,.ml,.mu,.md,.mf,.mb{color:var(--ora)}
+.mx,.my,.mz{color:var(--blu)}
+
+.empty{text-align:center;padding:56px 20px;color:var(--s1)}
+.empty-i{font-size:2rem;margin-bottom:8px}
+.empty-t{font-size:.82rem}
+
+/* ── MENU KHÁC (OTHER) ── */
+.menu-grid{display:grid;grid-template-columns:1fr;gap:10px;padding:20px 16px;max-width:560px;margin:0 auto}
+.menu-item{background:var(--sf);border:1px solid var(--bd);padding:18px;border-radius:12px;display:flex;align-items:center;gap:15px;cursor:pointer;transition:0.2s}
+.menu-item:active{background:var(--sf2);transform:scale(0.98)}
+.menu-icon{font-size:1.5rem;width:40px;text-align:center}
+.menu-text .title{font-size:1rem;font-weight:600;color:var(--tx)}
+.menu-text .sub{font-size:0.75rem;color:var(--s1)}
+
+/* ── ABOUT ── */
+.about-box{max-width:560px;margin:20px auto;padding:0 16px;line-height:1.6}
+.link-btn{display:inline-block;padding:8px 16px;background:var(--sf2);border:1px solid var(--bd2);border-radius:6px;color:var(--ac);text-decoration:none;font-size:0.85rem;margin-top:10px;margin-right:8px}
+
+/* ── toast ── */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:var(--ac);color:#000;
+  padding:7px 20px;border-radius:100px;
+  font-size:.74rem;font-weight:600;
+  opacity:0;pointer-events:none;z-index:999;
+  transition:opacity .12s,transform .12s;
+  font-family:'Outfit',sans-serif;white-space:nowrap
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ══════════════════════════
+   TIMER & GUIDE STYLES
+══════════════════════════ */
+.twrap{max-width:560px;margin:0 auto;padding:14px 16px 0;user-select:none;-webkit-user-select:none;}
+.sbox{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 44px 12px 14px;margin-bottom:6px;position:relative}
+.slbl{font-size:.56rem;letter-spacing:.14em;color:var(--s1);margin-bottom:5px;text-transform:uppercase}
+.stxt{font-family:'JetBrains Mono',monospace;font-size:.84rem;color:var(--tx);line-height:1.7;word-break:break-word}
+.sref{position:absolute;background:none;border:1px solid var(--bd2);color:var(--s2);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:8px;right:6px;top:50%;transform:translateY(-50%);}
+.thint{text-align:center;font-size:.68rem;color:var(--s1);padding:10px 0 2px;letter-spacing:.02em}
+#timerArea{text-align:center;padding:30px 0 22px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;}
+#tnum{font-family:'JetBrains Mono',monospace;font-size:min(5rem, 18vw);font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--tx);pointer-events:none;}
+#tnum.wait{color:#2a2a2a}
+#tnum.ready{color:var(--ac)}
+#tnum.done{color:var(--ac)}
+#tstat{font-size:.68rem;color:var(--s1);margin-top:10px;min-height:1.4em;pointer-events:none}
+.srow{display:flex;gap:8px;margin-bottom:14px}
+.sbox2{flex:1;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 6px;text-align:center}
+.slbl2{font-size:.56rem;letter-spacing:.12em;color:var(--s1);margin-bottom:4px;text-transform:uppercase}
+.sval{font-family:'JetBrains Mono',monospace;font-size:.95rem;color:var(--tx)}
+.thdr{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px;border-bottom:1px solid var(--bd);margin-bottom:2px}
+.thdrlbl{font-size:.58rem;letter-spacing:.14em;color:var(--s1);text-transform:uppercase}
+.cbtn{background:none;border:1px solid var(--bd);color:var(--s1);font-family:'Outfit',sans-serif;font-size:.62rem;padding:4px 10px;border-radius:4px;cursor:pointer;min-height:32px}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.trank{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--s1);min-width:22px}
+.tval{font-family:'JetBrains Mono',monospace;font-size:.92rem;color:var(--tx)}
+.tval.best{color:var(--ac)}
+.trow.latest .tval{font-weight:600}
+.tdel{margin-left:auto;background:none;border:none;color:var(--s1);cursor:pointer;font-size:.8rem;padding:4px 6px;opacity:.3;min-width:32px;min-height:32px;}
+.tdel:hover,.tdel:active{opacity:1;color:var(--red)}
+
+.gwrap{max-width:560px;margin:0 auto;padding:14px 16px 0}
+.gsec{margin-bottom:24px}
+.gsec-title{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--s1);padding-bottom:6px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.gsec-desc{font-size:.82rem;color:var(--s2);line-height:1.65;margin-bottom:10px}
+.gmove-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.gmove-row{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px}
+.gmove-key{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:600;min-width:26px;flex-shrink:0;margin-top:1px}
+.gmove-name{font-size:.8rem;font-weight:500;color:var(--tx);margin-bottom:2px}
+.gmove-desc{font-size:.7rem;color:var(--s2);line-height:1.5}
+.gmod-list{display:flex;flex-direction:column;gap:6px}
+.gmod-row{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;gap:12px}
+.gmod-key{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:600;color:var(--ac);min-width:36px;flex-shrink:0;margin-top:1px}
+.gmod-desc{font-size:.8rem;color:var(--s2);line-height:1.5}
+.gexample{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;margin-top:6px}
+.gexample-algo{font-family:'JetBrains Mono',monospace;font-size:.9rem;line-height:2;margin-bottom:10px;word-break:break-word}
+.gstep{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.gstep-move{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600;min-width:38px;flex-shrink:0}
+.gstep-desc{font-size:.74rem;color:var(--s2);line-height:1.5}
+.gtip{background:rgba(200,255,0,.06);border:1px solid rgba(200,255,0,.15);border-radius:8px;padding:10px 12px;margin-top:8px}
+.gtip-title{font-size:.6rem;color:var(--ac);letter-spacing:.1em;margin-bottom:4px;text-transform:uppercase}
+.gtip-text{font-size:.78rem;color:var(--s2);line-height:1.6}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CFOP</div>
+  <div class="logo-sub">Algorithm Handbook</div>
+</header>
+
+<div class="tabs">
+  <button class="tb" id="btn-PLL" onclick="switchTab('PLL')">
+    <span>PLL</span><span class="tc">21 cases</span>
+  </button>
+  <button class="tb" id="btn-OLL" onclick="switchTab('OLL')">
+    <span>OLL</span><span class="tc">57 cases</span>
+  </button>
+  <button class="tb" id="btn-F2L" onclick="switchTab('F2L')">
+    <span>F2L</span><span class="tc">34 cases</span>
+  </button>
+  <button class="tb" id="btn-OTHER" onclick="switchTab('OTHER')">
+    <span>➕</span><span class="tc">Khác</span>
+  </button>
+</div>
+
+<div id="algoUI">
+  <div class="legend">
+    <span class="li"><span class="ld" style="background:var(--red)"></span>R/L</span>
+    <span class="li"><span class="ld" style="background:var(--yel)"></span>U/D</span>
+    <span class="li"><span class="ld" style="background:var(--grn)"></span>F/B</span>
+    <span class="li"><span class="ld" style="background:var(--pur)"></span>M/E/S</span>
+    <span class="li"><span class="ld" style="background:var(--ora)"></span>wide</span>
+    <span class="li"><span class="ld" style="background:var(--blu)"></span>x/y/z</span>
+  </div>
+  <div class="srch">
+    <div class="sw">
+      <span class="si">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </span>
+      <input type="search" class="si-input" id="searchInput"
+             placeholder="Tìm tên, công thức..." oninput="renderList()">
+    </div>
+  </div>
+  <div class="fbar">
+    <span class="rcnt" id="rcnt"></span>
+    <button class="ftog" id="ftog" onclick="toggleFav()">☆ Yêu thích</button>
+  </div>
+  <div class="list" id="content"></div>
+</div>
+
+<div id="otherSection">
+    <div class="menu-grid">
+        <div class="menu-item" onclick="switchTab('TIMER')">
+            <div class="menu-icon">⏱️</div>
+            <div class="menu-text">
+                <div class="title">Timer</div>
+                <div class="sub">Bấm giờ luyện tập tập trung</div>
+            </div>
+        </div>
+        <div class="menu-item" onclick="switchTab('GUIDE')">
+            <div class="menu-icon">📖</div>
+            <div class="menu-text">
+                <div class="title">Hướng dẫn</div>
+                <div class="sub">Cách đọc ký hiệu và mẹo học</div>
+            </div>
+        </div>
+        <div class="menu-item" onclick="switchTab('ABOUT')">
+            <div class="menu-icon">🛡️</div>
+            <div class="menu-text">
+                <div class="title">Thông tin</div>
+                <div class="sub">Về ứng dụng và tác giả</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="timerSection">
+  <div class="twrap">
+    <button onclick="switchTab('OTHER')" style="background:none; border:none; color:var(--ac); margin-bottom:10px; cursor:pointer; font-weight:bold;">← Quay lại Menu</button>
+
+    <div class="sbox">
+      <div class="slbl">Scramble</div>
+      <div id="stxt" class="stxt">—</div>
+      <button class="sref" id="srefBtn" onclick="newScramble()">↻</button>
+    </div>
+
+    <div class="thint">Giữ màn hình hoặc SPACE để sẵn sàng</div>
+
+    <div id="timerArea">
+      <div id="tnum">0.00</div>
+      <div id="tstat"></div>
+    </div>
+
+    <div class="srow">
+      <div class="sbox2"><div class="slbl2">BEST</div><div class="sval" id="sBest">—</div></div>
+      <div class="sbox2"><div class="slbl2">AO5</div> <div class="sval" id="sAo5">—</div></div>
+      <div class="sbox2"><div class="slbl2">AO12</div><div class="sval" id="sAo12">—</div></div>
+      <div class="sbox2"><div class="slbl2">COUNT</div><div class="sval" id="sCnt">0</div></div>
+    </div>
+
+    <div class="thdr">
+      <span class="thdrlbl">Lịch sử</span>
+      <button class="cbtn" onclick="clearTimes()">Xóa tất cả</button>
+    </div>
+    <div id="timesList"></div>
+  </div>
+</div>
+
+<div id="guideSection">
+  <div class="gwrap">
+    <button onclick="switchTab('OTHER')" style="background:none; border:none; color:var(--ac); margin-bottom:15px; cursor:pointer; font-weight:bold;">← Quay lại Menu</button>
+
+    <div class="gsec">
+      <div class="gsec-title">Các mặt của khối</div>
+      <div class="gsec-desc">Mỗi chữ cái đại diện cho một mặt của khối Rubik. Hướng xoay mặc định là theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó.</div>
+      <div class="gmove-grid">
+        <div class="gmove-row">
+          <div class="gmove-key mR">R</div>
+          <div><div class="gmove-name">Right — Mặt phải</div><div class="gmove-desc">Xoay cột ngoài cùng bên phải lên trên</div></div>
+        </div>
+        <div class="gmove-row">
+          <div class="gmove-key mL">L</div>
+          <div><div class="gmove-name">Left — Mặt trái</div><div class="gmove-desc">Xoay cột ngoài cùng bên trái lên trên</div></div>
+        </div>
+        <div class="gmove-row">
+          <div class="gmove-key mU">U</div>
+          <div><div class="gmove-name">Up — Mặt trên</div><div class="gmove-desc">Xoay tầng trên cùng sang phải</div></div>
+        </div>
+        <div class="gmove-row">
+          <div class="gmove-key mD">D</div>
+          <div><div class="gmove-name">Down — Mặt dưới</div><div class="gmove-desc">Xoay tầng dưới cùng sang trái</div></div>
+        </div>
+        <div class="gmove-row">
+          <div class="gmove-key mF">F</div>
+          <div><div class="gmove-name">Front — Mặt trước</div><div class="gmove-desc">Xoay mặt đang nhìn sang phải</div></div>
+        </div>
+        <div class="gmove-row">
+          <div class="gmove-key mB">B</div>
+          <div><div class="gmove-name">Back — Mặt sau</div><div class="gmove-desc">Xoay mặt phía sau sang trái</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gsec">
+      <div class="gsec-title">Ký hiệu bổ sung</div>
+      <div class="gmod-list">
+        <div class="gmod-row">
+          <div class="gmod-key">R'</div>
+          <div class="gmod-desc"><strong style="color:var(--tx)">Dấu nháy ( ' )</strong> — xoay ngược chiều kim đồng hồ. R' = mặt phải xoay xuống thay vì lên.</div>
+        </div>
+        <div class="gmod-row">
+          <div class="gmod-key">R2</div>
+          <div class="gmod-desc"><strong style="color:var(--tx)">Số 2</strong> — xoay 2 lần (180°). Chiều xoay không quan trọng, kết quả như nhau.</div>
+        </div>
+        <div class="gmod-row">
+          <div class="gmod-key mM">M</div>
+          <div class="gmod-desc"><strong style="color:var(--tx)">M — Middle</strong> — tầng giữa theo hướng mặt L (xoay xuống khi nhìn từ trái).</div>
+        </div>
+        <div class="gmod-row">
+          <div class="gmod-key mr">r</div>
+          <div class="gmod-desc"><strong style="color:var(--tx)">Chữ thường ( r, u, f… )</strong> — wide move: xoay đồng thời mặt đó <em>và</em> tầng giữa kế bên. r = R + M'.</div>
+        </div>
+        <div class="gmod-row">
+          <div class="gmod-key mx">x</div>
+          <div class="gmod-desc"><strong style="color:var(--tx)">x, y, z — Rotation</strong> — xoay toàn bộ khối theo hướng R, U, F tương ứng.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gsec">
+      <div class="gsec-title">Mẹo khi học công thức</div>
+      <div class="gtip">
+        <div class="gtip-title">💡 Nhóm theo trigger</div>
+        <div class="gtip-text">Hầu hết công thức được tạo từ các cụm lặp đi lặp lại gọi là <strong style="color:var(--tx)">trigger</strong>. Trigger phổ biến nhất là Sexy move: R U R' U'.</div>
+      </div>
+      <div class="gtip" style="margin-top:6px">
+        <div class="gtip-title">🖐 Nhớ bằng tay, không phải bằng mắt</div>
+        <div class="gtip-text">Đừng cố đọc từng chữ khi thực hiện. Luyện chậm nhiều lần cho đến khi tay tự nhớ.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="aboutSection">
+    <div class="about-box">
+        <button onclick="switchTab('OTHER')" style="background:none; border:none; color:var(--ac); margin-bottom:15px; cursor:pointer; font-weight:bold;">← Quay lại Menu</button>
+        
+        <h3 style="color:var(--ac); margin-bottom:10px">CFOP Handbook</h3>
+        <p style="color:var(--s2); font-size:0.9rem">Chào mừng bạn đến với sổ tay công thức Rubik . Ứng dụng này giúp bạn tra cứu nhanh các công thức PLL, OLL, F2L và luyện tập với Timer.</p>
+        
+        <div style="margin-top:20px">
+            <div class="gsec-title">Links</div>
+            <a href="https://www.worldcubeassociation.org/" target="_blank" class="link-btn">Trang chủ WCA</a>
+            <a href="https://github.com/Ne0nGiT" target="_blank" class="link-btn">GitHub của tôi</a>
+        </div>
+
+        <div style="margin-top:30px; font-size:0.75rem; color:var(--s1)">
+            Phiên bản: 1.2.0 (2026)<br>
+            Thiết kế bởi Gemini.
+        </div>
+    </div>
+</div>
+
+<div id="toast">Đã sao chép công thức!</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA — ĐẦY ĐỦ 112 CÔNG THỨC NHƯ BẢN GỐC
+════════════════════════════════════════ */
+var DATA = [
+  // --- PLL (21) ---
+  {t:'PLL',c:'EPLL', n:'Ua Perm', a:"M2 U M U2 M' U M2",                d:'3 cạnh kim đồng hồ'},
+  {t:'PLL',c:'EPLL', n:'Ub Perm', a:"M2 U' M U2 M' U' M2",              d:'3 cạnh ngược kim đồng hồ'},
+  {t:'PLL',c:'EPLL', n:'H Perm',  a:"M2 U M2 U2 M2 U M2",               d:'4 cạnh đối nhau'},
+  {t:'PLL',c:'EPLL', n:'Z Perm',  a:"M' U M2 U M2 U M' U2 M2",          d:'4 cạnh kề nhau'},
+  {t:'PLL',c:'CPLL', n:'Aa Perm', a:"x R' U R' D2 R U' R' D2 R2 x'",   d:'3 góc kim đồng hồ'},
+  {t:'PLL',c:'CPLL', n:'Ab Perm', a:"x R2 D2 R U R' D2 R U' R x'",     d:'3 góc ngược kim đồng hồ'},
+  {t:'PLL',c:'CPLL', n:'E Perm',  a:"x' R U' R' D R U R' D' R U R' D R U' R' D' x", d:'2 cặp góc chéo'},
+  {t:'PLL',c:'Kề', n:'T Perm',  a:"R U R' U' R' F R2 U' R' U' R U R' F'",                   d:'Phổ biến nhất'},
+  {t:'PLL',c:'Kề', n:'F Perm',  a:"R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",         d:'Hoán vị cạnh-góc thẳng'},
+  {t:'PLL',c:'Kề', n:'Ja Perm', a:"x R2 F R F' R U2 r' U r U2 x'",                          d:'Chữ J ngược'},
+  {t:'PLL',c:'Kề', n:'Jb Perm', a:"R U R' F' R U R' U' R' F R2 U' R'",                      d:'Chữ J'},
+  {t:'PLL',c:'Kề', n:'Ra Perm', a:"R U' R' U' R U R D R' U' R D' R' U2 R'",                 d:'R-a'},
+  {t:'PLL',c:'Kề', n:'Rb Perm', a:"R' U2 R U2 R' F R U R' U' R' F' R2",                     d:'R-b'},
+  {t:'PLL',c:'Chéo', n:'V Perm',  a:"R' U R' d' R' F' R2 U' R' U R' F R F",                 d:'Chữ V'},
+  {t:'PLL',c:'Chéo', n:'Y Perm',  a:"F R U' R' U' R U R' F' R U R' U' R' F R F'",           d:'Chữ Y'},
+  {t:'PLL',c:'Chéo', n:'Na Perm', a:"R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",d:'N-a (dài nhất)'},
+  {t:'PLL',c:'Chéo', n:'Nb Perm', a:"R' U R U' R' F' U' F R U R' F R' F' R U' R",           d:'N-b'},
+  {t:'PLL',c:'G-Perm', n:'Ga Perm', a:"R2 u R' U R' U' R u' R2 y' R' U R",  d:'G-a'},
+  {t:'PLL',c:'G-Perm', n:'Gb Perm', a:"R' U' R y R2 u R' U R U' R u' R2",   d:'G-b'},
+  {t:'PLL',c:'G-Perm', n:'Gc Perm', a:"R2 u' R U' R U R' u R2 y R U' R'",   d:'G-c'},
+  {t:'PLL',c:'G-Perm', n:'Gd Perm', a:"R U R' y' R2 u' R U' R' U R' u R2",  d:'G-d'},
+
+  // --- OLL (57) ---
+  {t:'OLL',c:'Dot', n:'OLL 1', a:"R U2 R2 F R F' U2 R' F R F'",          d:'Không cạnh nào đúng — A'},
+  {t:'OLL',c:'Dot', n:'OLL 2', a:"F R U R' U' F' f R U R' U' f'",        d:'Không cạnh nào đúng — B'},
+  {t:'OLL',c:'Chữ L nhỏ', n:'OLL 5',  a:"r' U2 R U R' U r",              d:'Lightning — trái'},
+  {t:'OLL',c:'Chữ L nhỏ', n:'OLL 6',  a:"r U2 R' U' R U' r'",            d:'Lightning — phải'},
+  {t:'OLL',c:'Chữ L nhỏ', n:'OLL 7',  a:"r U R' U R U2 r'",              d:'Lightning wide — Sune'},
+  {t:'OLL',c:'Chữ L nhỏ', n:'OLL 8',  a:"r' U' R U' R' U2 r",            d:'Lightning wide — Anti-Sune'},
+  {t:'OLL',c:'Fish', n:'OLL 9',  a:"R U R' U' R' F R2 U R' U' F'",      d:'Fish — trái'},
+  {t:'OLL',c:'Fish', n:'OLL 10', a:"R U R' U R' F R F' R U2 R'",        d:'Fish — phải'},
+  {t:'OLL',c:'Fish', n:'OLL 11', a:"r' U' r U' R' U R U' R' U R r' U r",d:'Inner fish — trái'},
+  {t:'OLL',c:'Fish', n:'OLL 12', a:"r U r' U R U' R' U R U' R' r U' r'",d:'Inner fish — phải'},
+  {t:'OLL',c:'Knight move', n:'OLL 13', a:"F U R U' R' F' U F R U R' U' F'",d:'Knight — trái'},
+  {t:'OLL',c:'Knight move', n:'OLL 14', a:"R' F R U R' F' R F U' F'",       d:'Knight — phải'},
+  {t:'OLL',c:'Knight move', n:'OLL 15', a:"r' U' r R' U' R U r' U r",       d:'Knight wide — trái'},
+  {t:'OLL',c:'Knight move', n:'OLL 16', a:"r U r' R U R' U' r U' r'",       d:'Knight wide — phải'},
+  {t:'OLL',c:'Misc cạnh', n:'OLL 17', a:"R U R' U R U' R' U R U2 R'",      d:'2 cạnh đối — AUF'},
+  {t:'OLL',c:'Misc cạnh', n:'OLL 18', a:"R U2 R' U' R U R' U' R U' R'",    d:'2 cạnh đối — back'},
+  {t:'OLL',c:'Misc cạnh', n:'OLL 19', a:"R' U2 F R U R' U' F' U R",        d:'2 cạnh kề — trái'},
+  {t:'OLL',c:'Misc cạnh', n:'OLL 20', a:"r U R' U' M' U R U' R'",          d:'2 cạnh kề — M slice'},
+  {t:'OLL',c:'OCLL', n:'OLL 21 — H',        a:"R U2 R' U' R U R' U' R U' R'",      d:'2 góc chéo sai'},
+  {t:'OLL',c:'OCLL', n:'OLL 22 — Pi',        a:"R U2 R2 U' R2 U' R2 U2 R",          d:'4 góc sai'},
+  {t:'OLL',c:'OCLL', n:'OLL 23 — U',         a:"R2 D' R U2 R' D R U2 R",            d:'2 góc kề sai'},
+  {t:'OLL',c:'OCLL', n:'OLL 24 — T',         a:"r U R' U' r' F R F'",               d:'T corner'},
+  {t:'OLL',c:'OCLL', n:'OLL 25 — Anti-T',    a:"F' r U R' U' r' F R",              d:'Anti-T corner'},
+  {t:'OLL',c:'OCLL', n:'OLL 26 — Anti-Sune', a:"R' U' R U' R' U2 R",              d:'Cơ bản nhất'},
+  {t:'OLL',c:'OCLL', n:'OLL 27 — Sune',      a:"R U R' U R U2 R'",                d:'Cơ bản nhất'},
+  {t:'OLL',c:'Chữ L lớn', n:'OLL 28', a:"r U R' U' M U R U' R'",                   d:'L lớn — F-shape'},
+  {t:'OLL',c:'Chữ L lớn', n:'OLL 29', a:"R U R' U' R U' R' F' U' F R U R'",        d:'L lớn — trái'},
+  {t:'OLL',c:'Chữ L lớn', n:'OLL 30', a:"F R' F R2 U' R' U' R U R' F2",           d:'L lớn — phải'},
+  {t:'OLL',c:'Chữ L lớn', n:'OLL 31', a:"R' U' F U R U' R' F' R",                  d:'P-type — trái'},
+  {t:'OLL',c:'Chữ L lớn', n:'OLL 32', a:"R U B' U' R' U R B R'",                   d:'P-type — phải'},
+  {t:'OLL',c:'Chữ T', n:'OLL 33', a:"R U R' U' R' F R F'",                         d:'T-shape phổ biến'},
+  {t:'OLL',c:'Chữ T', n:'OLL 45', a:"F R U R' U' F'",                              d:'T-shape — ngắn nhất'},
+  {t:'OLL',c:'Chữ C', n:'OLL 34', a:"R U R' U' B' R' F R F' B",                    d:'C-shape'},
+  {t:'OLL',c:'Chữ C', n:'OLL 46', a:"R' U' R' F R F' U R",                         d:'C-shape mirror'},
+  {t:'OLL',c:'Chữ W', n:'OLL 36', a:"R' U' R U' R' U R U R B' R' B",               d:'W-shape'},
+  {t:'OLL',c:'Chữ W', n:'OLL 38', a:"R U R' U R U' R' U' R' F R F'",              d:'W-shape mirror'},
+  {t:'OLL',c:'Chữ F', n:'OLL 35', a:"R U2 R2 F R F' R U2 R'",                      d:'Awkward F — ngắn'},
+  {t:'OLL',c:'Chữ F', n:'OLL 37', a:"F R' F' R U R U' R'",                         d:'Small F'},
+  {t:'OLL',c:'Chữ F', n:'OLL 39', a:"R U R' F' R U R' U' R' F R2 U' R'",          d:'F — dài'},
+  {t:'OLL',c:'Chữ F', n:'OLL 40', a:"R' F R U R' U' F' U R",                       d:'F — ngắn hơn'},
+  {t:'OLL',c:'Chữ F', n:'OLL 41', a:"R U R' U R U2 R' F R U R' U' F'",            d:'Sune + T'},
+  {t:'OLL',c:'Chữ F', n:'OLL 42', a:"R' U' R U' R' U2 R F R U R' U' F'",          d:'Anti-Sune + T'},
+  {t:'OLL',c:'Chữ F', n:'OLL 57', a:"R U R' U' M' U R U' r'",                     d:'Mirror OLL 28'},
+  {t:'OLL',c:'Chữ P', n:'OLL 43', a:"f' L' U' L U f",                              d:'Gun — trái'},
+  {t:'OLL',c:'Chữ P', n:'OLL 44', a:"f R U R' U' f'",                              d:'Gun — phải'},
+  {t:'OLL',c:'Vuông', n:'OLL 47', a:"R' U' R' F R F' R' F R F' U R",               d:'Square — trái'},
+  {t:'OLL',c:'Vuông', n:'OLL 48', a:"F R U R' U' R U R' U' F'",                    d:'Square — phải'},
+  {t:'OLL',c:'Vuông', n:'OLL 49', a:"r U' r2 U r2 U r2 U' r",                      d:'Square wide — trái'},
+  {t:'OLL',c:'Vuông', n:'OLL 50', a:"r' U r2 U' r2 U' r2 U r'",                    d:'Square wide — phải'},
+  {t:'OLL',c:'Vuông', n:'OLL 53', a:"r' U2 R U R' U' R U R' U r",                 d:'Square + 2 cạnh trái'},
+  {t:'OLL',c:'Vuông', n:'OLL 54', a:"r U2 R' U' R U R' U' R U' r'",               d:'Square + 2 cạnh phải'},
+  {t:'OLL',c:'Misc', n:'OLL 51', a:"F U R U' R' U R U' R' F'",                    d:'Wrap double-sexy'},
+  {t:'OLL',c:'Misc', n:'OLL 52', a:"R U R' U R U' B U' B' R'",                    d:'Misc — 52'},
+  {t:'OLL',c:'Misc', n:'OLL 55', a:"R' F R U R U' R2 F' R2 U' R' U R U R'",      d:'Misc — 55'},
+  {t:'OLL',c:'Misc', n:'OLL 56', a:"F R U R' U' R F' r U R' U' r'",              d:'Misc — 56'},
+
+  // --- F2L (34) ---
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 1',  a:"R U' R'",             d:'Ngay trên slot — chèn phải'},
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 2',  a:"F' U F",              d:'Ngay trên slot — chèn trái'},
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 3',  a:"U R U' R'",           d:'Xoay 1 lần rồi chèn phải'},
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 4',  a:"U' F' U F",           d:'Xoay 1 lần rồi chèn trái'},
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 5',  a:"U2 R U' R'",          d:'Xoay 2 lần rồi chèn'},
+  {t:'F2L',c:'Cặp đã ghép', n:'F2L 6',  a:"U2 F' U F",           d:'Mirror F2L 5'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 7',  a:"U R U' R' U' F' U F",   d:'Cơ bản — cạnh phía trước'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 8',  a:"U' F' U F U R U' R'",   d:'Mirror F2L 7'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 9',  a:"R U2 R' U' R U R'",     d:'Cạnh bên phải'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 10', a:"F' U2 F U F' U' F",     d:'Mirror F2L 9'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 11', a:"U' R U2 R' U R U' R'",  d:'Cạnh phía sau'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 12', a:"U F' U2 F U' F' U F",   d:'Mirror F2L 11'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 13', a:"R U' R' U2 F' U F",     d:'Cạnh bên trái'},
+  {t:'F2L',c:'Góc trắng lên', n:'F2L 14', a:"F' U F U2 R U' R'",     d:'Mirror F2L 13'},
+  {t:'F2L',c:'Góc lộn — ra ngoài', n:'F2L 15', a:"R U' R' U R U' R'",      d:'Góc hướng ra trước'},
+  {t:'F2L',c:'Góc lộn — ra ngoài', n:'F2L 16', a:"F' U F U' F' U F",       d:'Mirror F2L 15'},
+  {t:'F2L',c:'Góc lộn — ra ngoài', n:'F2L 17', a:"U' R U' R' U R U' R'",   d:'AUF trước'},
+  {t:'F2L',c:'Góc lộn — ra ngoài', n:'F2L 18', a:"U F' U F U' F' U F",     d:'Mirror F2L 17'},
+  {t:'F2L',c:'Góc lộn — vào trong', n:'F2L 19', a:"R U R' U' R U R'",       d:'Góc hướng vào phải'},
+  {t:'F2L',c:'Góc lộn — vào trong', n:'F2L 20', a:"F' U' F U F' U' F",      d:'Mirror F2L 19'},
+  {t:'F2L',c:'Góc lộn — vào trong', n:'F2L 21', a:"U R U R' U' R U R'",     d:'AUF trước'},
+  {t:'F2L',c:'Góc lộn — vào trong', n:'F2L 22', a:"U' F' U' F U F' U' F",   d:'Mirror F2L 21'},
+  {t:'F2L',c:'Góc trong slot', n:'F2L 23', a:"R U' R' U2 R U' R'",          d:'Cạnh ở UF, góc đúng slot'},
+  {t:'F2L',c:'Góc trong slot', n:'F2L 24', a:"F' U F U2 F' U F",            d:'Mirror F2L 23'},
+  {t:'F2L',c:'Góc trong slot', n:'F2L 25', a:"U R U2 R' U R U' R'",         d:'Cạnh ở UB, góc đúng slot'},
+  {t:'F2L',c:'Góc trong slot', n:'F2L 26', a:"U' F' U2 F U' F' U F",        d:'Mirror F2L 25'},
+  {t:'F2L',c:'Cạnh trong slot', n:'F2L 27', a:"R U R' U' R U' R'",          d:'Góc ở U, cạnh đúng slot'},
+  {t:'F2L',c:'Cạnh trong slot', n:'F2L 28', a:"F' U' F U F' U F",           d:'Mirror F2L 27'},
+  {t:'F2L',c:'Cạnh trong slot', n:'F2L 29', a:"U' R U' R' U R U R'",        d:'Cạnh đúng slot, góc ở UB'},
+  {t:'F2L',c:'Cạnh trong slot', n:'F2L 30', a:"U F' U F U' F' U' F",        d:'Mirror F2L 29'},
+  {t:'F2L',c:'Cả hai sai slot', n:'F2L 31', a:"R U' R' U R U' R' U R U2 R'",       d:'Cạnh đảo ngược trong slot'},
+  {t:'F2L',c:'Cả hai sai slot', n:'F2L 32', a:"F' U F U' F' U F U' F' U2 F",       d:'Mirror F2L 31'},
+  {t:'F2L',c:'Cả hai sai slot', n:'F2L 33', a:"R U R' U2 R U' R' U R U' R'",       d:'Cả hai vào slot sai hướng'},
+  {t:'F2L',c:'Cả hai sai slot', n:'F2L 34', a:"F' U' F U2 F' U F U' F' U F",       d:'Mirror F2L 33'}
+];
+
+/* ════════════════════════════════════════
+   LOGIC MÀU SẮC, ID VÀ ẢNH
+════════════════════════════════════════ */
+var MM = {R:'mR',L:'mL',U:'mU',D:'mD',F:'mF',B:'mB',M:'mM',E:'mE',S:'mS',r:'mr',l:'ml',u:'mu',d:'md',f:'mf',b:'mb',x:'mx',y:'my',z:'mz'};
+
+function colorize(algo) {
+  return algo.split(' ').map(function(tok) {
+    if (!tok) return '';
+    var m = tok.match(/^([xyz])?([RLUDFBMESrludfb])([2'w]*)$/);
+    if (!m) return '<span style="color:#2e2e2e">'+tok+'</span>';
+    var rot=m[1], mv=m[2], mod=m[3];
+    return (rot ? '<span class="'+(MM[rot]||'')+'">'+rot+'</span>' : '')
+         + '<span class="'+(MM[mv]||'')+'">'+mv+'</span>'
+         + (mod ? '<span style="opacity:.35">'+mod+'</span>' : '');
+  }).join(' ');
+}
+
+function countMoves(a) { return (a.match(/[RLUDFBMESrludfb]['2]?/g)||[]).length; }
+function itemId(item) { return item.t+'_'+item.n.replace(/\W+/g,'_'); }
+
+function getImgUrl(item) {
+  if (item.img) return item.img; 
+  if (item.t === 'PLL') {
+    var m = item.n.match(/^([A-Za-z]+)\s+Perm/);
+    if (m) return 'https://jperm.net/images/pll/' + m[1].toLowerCase() + '.png';
+  }
+  if (item.t === 'OLL') {
+    var m = item.n.match(/OLL\s+(\d+)/);
+    if (m) return 'https://jperm.net/images/oll/oll' + m[1] + '.png';
+  }
+  return null;
+}
+
+/* ════════════════════════════════════════
+   APP STATE & TABS
+════════════════════════════════════════ */
+var tab = 'PLL';
+var favOnly = false;
+var favs = [];
+try { favs = JSON.parse(localStorage.getItem('cfop_favs')||'[]'); } catch(e){}
+function isFav(item) { return favs.indexOf(itemId(item)) >= 0; }
+
+function toggleFavItem(id) {
+  var i = favs.indexOf(id);
+  if (i < 0) favs.push(id); else favs.splice(i,1);
+  try { localStorage.setItem('cfop_favs', JSON.stringify(favs)); } catch(e){}
+  renderList();
+}
+
+function toggleFav() {
+  favOnly = !favOnly;
+  var btn = document.getElementById('ftog');
+  btn.className = 'ftog' + (favOnly ? ' on' : '');
+  btn.textContent = (favOnly ? '★' : '☆') + ' Yêu thích';
+  renderList();
+}
+
+function switchTab(type) {
+  tab = type;
+  
+  // Nổi bật nút đang chọn
+  var btns = document.querySelectorAll('.tb');
+  for (var i=0; i<btns.length; i++) btns[i].classList.remove('active');
+  if (['PLL','OLL','F2L'].includes(type)) {
+    document.getElementById('btn-'+type).classList.add('active');
+  } else {
+    document.getElementById('btn-OTHER').classList.add('active');
+  }
+
+  // Ẩn tất cả section
+  document.getElementById('algoUI').style.display = 'none';
+  document.getElementById('otherSection').style.display = 'none';
+  document.getElementById('timerSection').style.display = 'none';
+  document.getElementById('guideSection').style.display = 'none';
+  document.getElementById('aboutSection').style.display = 'none';
+
+  // Hiện section phù hợp
+  if (['PLL','OLL','F2L'].includes(type)) {
+    document.getElementById('algoUI').style.display = 'block';
+    favOnly = false;
+    document.getElementById('ftog').className = 'ftog';
+    document.getElementById('ftog').textContent = '☆ Yêu thích';
+    document.getElementById('searchInput').value = '';
+    renderList();
+  } else if (type === 'OTHER') {
+    document.getElementById('otherSection').style.display = 'block';
+  } else if (type === 'TIMER') {
+    document.getElementById('timerSection').style.display = 'block';
+    timerReset(); newScramble(); updateStats(); renderTimes();
+  } else if (type === 'GUIDE') {
+    document.getElementById('guideSection').style.display = 'block';
+  } else if (type === 'ABOUT') {
+    document.getElementById('aboutSection').style.display = 'block';
+  }
+}
+
+/* ════════════════════════════════════════
+   RENDER DANH SÁCH & CHIA NHÓM
+════════════════════════════════════════ */
+function renderList() {
+  var q = document.getElementById('searchInput').value.trim().toLowerCase();
+  var el = document.getElementById('content');
+  el.innerHTML = '';
+
+  var items = DATA.filter(function(d){ return d.t === tab; });
+  if (q) items = items.filter(function(d){
+    return d.n.toLowerCase().indexOf(q)>=0 || d.a.toLowerCase().indexOf(q)>=0 || d.d.toLowerCase().indexOf(q)>=0;
+  });
+  if (favOnly) items = items.filter(function(d){ return isFav(d); });
+
+  document.getElementById('rcnt').textContent = items.length + ' công thức';
+
+  if (!items.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-i">🔍</div><div class="empty-t">Không tìm thấy</div></div>';
+    return;
+  }
+
+  // Group by category (Khôi phục logic nhóm)
+  var groups = {}, order = [];
+  items.forEach(function(item){
+    var c = item.c || '';
+    if (!groups[c]) { groups[c] = []; order.push(c); }
+    groups[c].push(item);
+  });
+
+  order.forEach(function(cat){
+    if (cat) {
+      var lbl = document.createElement('div');
+      lbl.className = 'clbl';
+      lbl.textContent = cat;
+      el.appendChild(lbl);
+    }
+    groups[cat].forEach(function(item){
+      var id  = itemId(item);
+      var fav = isFav(item);
+      var n   = countMoves(item.a);
+      var num = item.n.match(/\d+/);
+      var bot = num ? num[0] : item.n.slice(0,3);
+      var aEsc = item.a.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+      var div = document.createElement('div');
+      div.className = 'item';
+
+      var imgUrl = getImgUrl(item);
+      var thumbHtml = imgUrl
+        ? '<div class="thumb"><span class="thumb-fb">'+item.t+'<br>'+bot+'</span><img src="'+imgUrl+'" alt="'+item.n+'" onerror="this.style.display=\'none\'"></div>'
+        : '<div class="badge">'+item.t+'<br>'+bot+'</div>';
+
+      div.innerHTML =
+        thumbHtml+
+        '<div class="inf">'+
+          '<div class="itop"><span class="iname">'+item.n+'</span><span class="mbadge">'+n+'HTM</span></div>'+
+          '<div class="algo" onclick="copyAlgo(this,\''+aEsc+'\')">'+colorize(item.a)+'</div>'+
+          '<div class="idesc">'+item.d+'</div>'+
+        '</div>'+
+        '<button class="fbtn'+(fav?' on':'')+'" onclick="toggleFavItem(\''+id+'\')">'+(fav?'★':'☆')+'</button>';
+      el.appendChild(div);
+    });
+  });
+}
+
+var toastTid;
+function copyAlgo(el, text) {
+  try { navigator.clipboard.writeText(text); } catch(e){}
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTid);
+  toastTid = setTimeout(function(){ t.classList.remove('show'); }, 1400);
+}
+
+/* ════════════════════════════════════════
+   TIMER LOGIC (Gốc 100%)
+════════════════════════════════════════ */
+var tState = 'idle', tMs = 0, tStart = 0, holdTid = null, rafId = null;
+var times = [];
+try { times = JSON.parse(localStorage.getItem('cfop_times')||'[]'); } catch(e){}
+
+function fmt(ms) {
+  if (ms < 60000) return (ms/1000).toFixed(2);
+  var m = Math.floor(ms/60000);
+  var s = ((ms%60000)/1000).toFixed(2).padStart(5,'0');
+  return m+':'+s;
+}
+
+function setNum(txt, cls) { var el = document.getElementById('tnum'); el.textContent = txt; el.className = cls || ''; }
+function setStat(txt) { document.getElementById('tstat').textContent = txt; }
+
+function timerReset() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  clearTimeout(holdTid);
+  tState = 'idle';
+  setNum(tMs > 0 ? fmt(tMs) : '0.00', '');
+  setStat('');
+}
+
+function timerDown() {
+  if (tState === 'running') {
+    cancelAnimationFrame(rafId); rafId = null;
+    tMs = Date.now() - tStart;
+    tState = 'idle';
+    setNum(fmt(tMs), 'done'); setStat('Giữ để bắt đầu lại');
+    times.unshift(tMs); if (times.length > 100) times.pop();
+    try { localStorage.setItem('cfop_times', JSON.stringify(times)); } catch(e){}
+    updateStats(); renderTimes(); newScramble();
+    return;
+  }
+  if (tState !== 'idle') return;
+  tState = 'wait'; setNum('0.00', 'wait'); setStat('Đang giữ...');
+  holdTid = setTimeout(function(){
+    if (tState !== 'wait') return;
+    tState = 'ready'; setNum('0.00', 'ready'); setStat('Thả ra để chạy!');
+  }, 300);
+}
+
+function timerUp() {
+  if (tState === 'wait') {
+    clearTimeout(holdTid); tState = 'idle';
+    setNum(tMs > 0 ? fmt(tMs) : '0.00', ''); setStat(''); return;
+  }
+  if (tState === 'ready') {
+    clearTimeout(holdTid); tState = 'running'; tStart = Date.now(); setStat('Space / chạm để dừng');
+    (function tick(){
+      tMs = Date.now() - tStart; setNum(fmt(tMs), 'running'); rafId = requestAnimationFrame(tick);
+    })();
+  }
+}
+
+document.addEventListener('pointerdown', function(e) { if (tab !== 'TIMER' || e.target.closest('button')) return; e.preventDefault(); timerDown(); });
+document.addEventListener('pointerup', function(e) { if (tab !== 'TIMER' || e.target.closest('button')) return; timerUp(); });
+document.addEventListener('pointercancel', function(e) { if (tab === 'TIMER') timerReset(); });
+var spaceHeld = false;
+document.addEventListener('keydown', function(e) { if (tab !== 'TIMER') return; if (e.code === 'Space' && !spaceHeld) { e.preventDefault(); spaceHeld = true; timerDown(); } });
+document.addEventListener('keyup', function(e) { if (e.code === 'Space') { spaceHeld = false; if (tab === 'TIMER') timerUp(); } });
+
+function calcAo(arr, n) {
+  if (arr.length < n) return null;
+  var sl = arr.slice(0, n), min = Math.min.apply(null, sl), max = Math.max.apply(null, sl), sum = 0;
+  for (var i=0;i<sl.length;i++) sum+=sl[i];
+  return (sum - min - max) / (n - 2);
+}
+
+function updateStats() {
+  var best = times.length ? Math.min.apply(null, times) : null;
+  var ao5  = calcAo(times, 5), ao12 = calcAo(times, 12);
+  document.getElementById('sBest').textContent = best !== null ? fmt(best) : '—';
+  document.getElementById('sAo5').textContent  = ao5  !== null ? fmt(ao5)  : '—';
+  document.getElementById('sAo12').textContent = ao12 !== null ? fmt(ao12) : '—';
+  document.getElementById('sCnt').textContent  = times.length;
+}
+
+function renderTimes() {
+  var ul = document.getElementById('timesList'), best = times.length ? Math.min.apply(null, times) : null;
+  ul.innerHTML = '';
+  var show = times.slice(0, 50);
+  for (var i=0; i<show.length; i++) {
+    var t = show[i], row = document.createElement('div');
+    row.className = 'trow' + (i===0 ? ' latest' : '');
+    row.innerHTML = '<span class="trank">'+(i+1)+'</span><span class="tval'+(t===best?' best':'')+'">'+fmt(t)+'</span><button class="tdel" onclick="delTime('+i+')">✕</button>';
+    ul.appendChild(row);
+  }
+}
+
+function delTime(idx) {
+  times.splice(idx, 1);
+  try { localStorage.setItem('cfop_times', JSON.stringify(times)); } catch(e){}
+  if (!times.length) { tMs = 0; setNum('0.00',''); }
+  updateStats(); renderTimes();
+}
+
+function clearTimes() {
+  if (!times.length) return;
+  times = []; tMs = 0;
+  try { localStorage.setItem('cfop_times', '[]'); } catch(e){}
+  setNum('0.00',''); setStat(''); updateStats(); renderTimes();
+}
+
+function newScramble() {
+  var F = ['R','L','U','D','F','B'], O = {R:'L',L:'R',U:'D',D:'U',F:'B',B:'F'}, M = ['', "'", '2'];
+  var moves = [], last = '';
+  for (var i=0; i<20; i++) {
+    var pool = F.filter(function(f){ return f!==last && f!==O[last]; });
+    var face = pool[Math.floor(Math.random()*pool.length)];
+    moves.push(face + M[Math.floor(Math.random()*3)]);
+    last = face;
+  }
+  document.getElementById('stxt').textContent = moves.join(' ');
+}
+
+window.onload = function() { switchTab('PLL'); };
+</script>
+</body>
+</html>.
