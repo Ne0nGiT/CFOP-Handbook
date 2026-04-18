@@ -226,6 +226,52 @@ header{padding:20px 16px 0;text-align:center}
 .gtip-text{font-size:.78rem;color:var(--s2);line-height:1.6}
 ::-webkit-scrollbar{width:3px}
 ::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+/* ── Cube Viewer Modal ── */
+#cubeModal{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.93);
+  display:none;flex-direction:column;
+  align-items:center;justify-content:flex-end;
+}
+#cubeModal.open{display:flex}
+#cubeSheet{
+  background:#111;border:1px solid #222;
+  border-radius:20px 20px 0 0;
+  width:100%;max-width:480px;
+  max-height:92vh;overflow-y:auto;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),16px);
+}
+#cubeCanvas{
+  display:block;width:100%;
+  aspect-ratio:1/1;border-radius:10px;
+  background:#1a1a1a;
+}
+.cv-handle{width:40px;height:4px;background:#2e2e2e;border-radius:2px;margin:10px auto 0}
+.cv-hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 6px}
+.cv-title{font-size:.88rem;font-weight:600;color:var(--tx);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-close{background:none;border:1px solid #2e2e2e;color:#777;border-radius:6px;width:34px;height:34px;cursor:pointer;font-size:1rem;flex-shrink:0;line-height:1}
+.cv-canvas-wrap{padding:0 14px}
+.cv-moves{padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:2.1;word-break:break-word;min-height:2.5em}
+.cv-foot{padding:6px 16px 4px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cv-status{font-size:.72rem;color:var(--s1);text-align:center;min-height:1.4em}
+.cv-btn{
+  background:var(--ac);color:#000;border:none;
+  border-radius:8px;padding:11px 40px;
+  font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;min-height:44px;display:none;
+  transition:opacity .15s;
+}
+.cv-btn:active{opacity:.7}
+.cv-rot-row{display:flex;gap:8px;justify-content:center;padding:2px 0 6px}
+.cv-rot{
+  background:#1e1e1e;border:1px solid #2e2e2e;color:#aaa;
+  border-radius:8px;padding:8px 18px;
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:500;
+  cursor:pointer;min-height:40px;
+  transition:background .1s,color .1s;
+}
+.cv-rot:active{background:#282828;color:var(--ac)}
 </style>
 </head>
 <body>
@@ -258,6 +304,11 @@ header{padding:20px 16px 0;text-align:center}
     <span class="li"><span class="ld" style="background:var(--pur)"></span>M/E/S</span>
     <span class="li"><span class="ld" style="background:var(--ora)"></span>wide</span>
     <span class="li"><span class="ld" style="background:var(--blu)"></span>x/y/z</span>
+  </div>
+  <div style="max-width:560px;margin:7px auto 0;padding:0 16px">
+    <div style="font-size:.63rem;color:#444;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:5px">
+      <span style="font-size:.75rem">👆</span> Nhấn vào công thức để xem 3D Rubik
+    </div>
   </div>
   <div class="srch">
     <div class="sw">
@@ -428,6 +479,31 @@ header{padding:20px 16px 0;text-align:center}
             Thiết kế bởi Gemini.
         </div>
     </div>
+</div>
+
+<!-- Cube 3D Viewer Modal -->
+<div id="cubeModal">
+  <div id="cubeSheet">
+    <div class="cv-handle"></div>
+    <div class="cv-hdr">
+      <div class="cv-title" id="cvTitle"></div>
+      <button class="cv-close" onclick="cvClose()">✕</button>
+    </div>
+    <div class="cv-canvas-wrap">
+      <canvas id="cubeCanvas"></canvas>
+    </div>
+    <div class="cv-moves" id="cvMoves"></div>
+    <div class="cv-foot">
+      <div class="cv-rot-row">
+        <button class="cv-rot" onclick="cvRotate('x',1)">x ↻</button>
+        <button class="cv-rot" onclick="cvRotate('x',-1)">x ↺</button>
+        <button class="cv-rot" onclick="cvRotate('y',1)">y ↻</button>
+        <button class="cv-rot" onclick="cvRotate('y',-1)">y ↺</button>
+      </div>
+      <div class="cv-status" id="cvStatus">Đang tải...</div>
+      <button class="cv-btn" id="cvBtn" onclick="cvStart()">▶ Bắt đầu</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast">Đã sao chép công thức!</div>
@@ -693,6 +769,7 @@ function renderList() {
       var num = item.n.match(/\d+/);
       var bot = num ? num[0] : item.n.slice(0,3);
       var aEsc = item.a.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      var nEsc = item.n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
 
       var div = document.createElement('div');
       div.className = 'item';
@@ -706,7 +783,7 @@ function renderList() {
         thumbHtml+
         '<div class="inf">'+
           '<div class="itop"><span class="iname">'+item.n+'</span><span class="mbadge">'+n+'HTM</span></div>'+
-          '<div class="algo" onclick="copyAlgo(this,\''+aEsc+'\')">'+colorize(item.a)+'</div>'+
+          '<div class="algo" onclick="cvOpen(\''+aEsc+'\',\''+nEsc+'\')">'+colorize(item.a)+'</div>'+
           '<div class="idesc">'+item.d+'</div>'+
         '</div>'+
         '<button class="fbtn'+(fav?' on':'')+'" onclick="toggleFavItem(\''+id+'\')">'+(fav?'★':'☆')+'</button>';
@@ -840,6 +917,349 @@ function newScramble() {
     last = face;
   }
   document.getElementById('stxt').textContent = moves.join(' ');
+}
+
+/* ════════════════════════════════════════
+   CUBE 3D VIEWER
+════════════════════════════════════════ */
+var cv = {
+  running:false, animating:false,
+  renderer:null, scene:null, camera:null,
+  cubies:[], pivot:null,
+  state:'idle',
+  moves:[], invMoves:[],
+  rotHistory:[],
+  algoStr:'', algoName:'',
+  SPACING:1.05
+};
+
+/* ── Move definitions ── */
+var MOVE_DEFS = {
+  R:{axis:'x',slices:[1],     dir:-1}, L:{axis:'x',slices:[-1],    dir:1},
+  U:{axis:'y',slices:[1],     dir:-1}, D:{axis:'y',slices:[-1],    dir:1},
+  F:{axis:'z',slices:[1],     dir:-1}, B:{axis:'z',slices:[-1],    dir:1},
+  M:{axis:'x',slices:[0],     dir:1},  E:{axis:'y',slices:[0],     dir:1},
+  S:{axis:'z',slices:[0],     dir:-1},
+  r:{axis:'x',slices:[1,0],   dir:-1}, l:{axis:'x',slices:[-1,0],  dir:1},
+  u:{axis:'y',slices:[1,0],   dir:-1}, d:{axis:'y',slices:[-1,0],  dir:1},
+  f:{axis:'z',slices:[1,0],   dir:-1}, b:{axis:'z',slices:[-1,0],  dir:1},
+  x:{axis:'x',slices:[-1,0,1],dir:-1},
+  y:{axis:'y',slices:[-1,0,1],dir:-1},
+  z:{axis:'z',slices:[-1,0,1],dir:-1}
+};
+
+function cvParseAlgo(str) {
+  var result = [];
+  str.trim().split(/\s+/).forEach(function(tok) {
+    if (!tok) return;
+    var m = tok.match(/^([RLUDFBMESrludfbxyz])([w])?([2'])?$/);
+    if (!m) return;
+    var face = m[1];
+    if (m[2]==='w') face = face.toLowerCase();
+    result.push({face:face, mod:m[3]||'', str:tok});
+  });
+  return result;
+}
+
+function cvInvert(moves) {
+  return moves.slice().reverse().map(function(mv) {
+    var mod = mv.mod==='2' ? '2' : (mv.mod==="'" ? '' : "'");
+    return {face:mv.face, mod:mod, str:mv.face+mod};
+  });
+}
+
+/* ── Load Three.js lazily ── */
+function cvLoadThree(cb) {
+  if (window.THREE) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  s.onload = cb;
+  s.onerror = function(){ document.getElementById('cvStatus').textContent='Lỗi tải Three.js'; };
+  document.head.appendChild(s);
+}
+
+/* ── Init Three.js renderer + scene ── */
+function cvInitRenderer() {
+  var THREE = window.THREE;
+  var canvas = document.getElementById('cubeCanvas');
+  var w = canvas.clientWidth || 320;
+  canvas.width  = Math.round(w * Math.min(window.devicePixelRatio,2));
+  canvas.height = Math.round(w * Math.min(window.devicePixelRatio,2));
+
+  var scene    = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a1a1a);
+
+  var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  camera.position.set(5.5, 6.5, 7.5);
+  camera.lookAt(0, 0, 0);
+
+  var renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true});
+  renderer.setSize(w, w, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  /* Lights */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  var d1 = new THREE.DirectionalLight(0xffffff, 0.75);
+  d1.position.set(5, 8, 6); scene.add(d1);
+  var d2 = new THREE.DirectionalLight(0xffffff, 0.25);
+  d2.position.set(-4, -3, -5); scene.add(d2);
+
+  /* Face colors: [+x R, -x L, +y U, -y D, +z F, -z B] */
+  var FC = [0xC41E3A, 0xFF5800, 0xFFD700, 0xFFFFFF, 0x009B48, 0x0046AD];
+  var INN = 0x111111;
+
+  var cubies = [];
+  for (var ix=-1; ix<=1; ix++) {
+    for (var iy=-1; iy<=1; iy++) {
+      for (var iz=-1; iz<=1; iz++) {
+        var mats = [
+          new THREE.MeshLambertMaterial({color: ix=== 1 ? FC[0]:INN}),
+          new THREE.MeshLambertMaterial({color: ix===-1 ? FC[1]:INN}),
+          new THREE.MeshLambertMaterial({color: iy=== 1 ? FC[2]:INN}),
+          new THREE.MeshLambertMaterial({color: iy===-1 ? FC[3]:INN}),
+          new THREE.MeshLambertMaterial({color: iz=== 1 ? FC[4]:INN}),
+          new THREE.MeshLambertMaterial({color: iz===-1 ? FC[5]:INN})
+        ];
+        var geo  = new THREE.BoxGeometry(0.94,0.94,0.94);
+        var mesh = new THREE.Mesh(geo, mats);
+        mesh.position.set(ix*cv.SPACING, iy*cv.SPACING, iz*cv.SPACING);
+        scene.add(mesh);
+        cubies.push(mesh);
+      }
+    }
+  }
+
+  var pivot = new THREE.Group();
+  scene.add(pivot);
+
+  cv.renderer = renderer;
+  cv.scene    = scene;
+  cv.camera   = camera;
+  cv.cubies   = cubies;
+  cv.pivot    = pivot;
+  cv.running  = true;
+
+  (function loop() {
+    if (!cv.running) return;
+    requestAnimationFrame(loop);
+    renderer.render(scene, camera);
+  })();
+}
+
+/* ── Get grid position of a cubie ── */
+function cvGridPos(c) {
+  var s = cv.SPACING;
+  return {
+    x: Math.round(c.position.x / s),
+    y: Math.round(c.position.y / s),
+    z: Math.round(c.position.z / s)
+  };
+}
+
+/* ── Execute single move with animation ── */
+function cvExecMove(face, mod, ms, done) {
+  var def = MOVE_DEFS[face];
+  if (!def) { done && done(); return; }
+
+  var angle = Math.PI / 2 * def.dir;
+  if (mod === "'") angle = -angle;
+  else if (mod === "2") {
+    /* F/U/B và wide/rotation tương ứng giữ hướng gốc.
+       Còn lại (R,L,D,M,E,r,l,d,m,e,x …) đảo chiều để trông "quay lên". */
+    var keepDir = ['F','B','U','f','b','u','y','z','S'];
+    angle = (keepDir.indexOf(face) >= 0 ? 1 : -1) * angle * 2;
+  }
+
+  var axis     = def.axis;
+  var selected = cv.cubies.filter(function(c) {
+    var gp = cvGridPos(c);
+    return def.slices.indexOf(gp[axis]) >= 0;
+  });
+
+  var pivot = cv.pivot;
+  pivot.rotation.set(0,0,0);
+  selected.forEach(function(c){ pivot.attach(c); });
+
+  var t0 = null;
+  cv.animating = true;
+
+  requestAnimationFrame(function step(ts) {
+    if (!cv.running) return;
+    if (!t0) t0 = ts;
+    var t  = Math.min((ts - t0) / ms, 1);
+    var e  = t < 0.5 ? 2*t*t : -1+(4-2*t)*t; // ease in-out
+    var a  = e * angle;
+
+    if (axis==='x') pivot.rotation.x = a;
+    else if (axis==='y') pivot.rotation.y = a;
+    else pivot.rotation.z = a;
+
+    if (t < 1) { requestAnimationFrame(step); return; }
+
+    /* Settle to exact angle */
+    if (axis==='x') pivot.rotation.x = angle;
+    else if (axis==='y') pivot.rotation.y = angle;
+    else pivot.rotation.z = angle;
+
+    /* Detach back to scene, round positions */
+    var s = cv.SPACING;
+    selected.forEach(function(c) {
+      cv.scene.attach(c);
+      c.position.x = Math.round(c.position.x / s) * s;
+      c.position.y = Math.round(c.position.y / s) * s;
+      c.position.z = Math.round(c.position.z / s) * s;
+    });
+    pivot.rotation.set(0,0,0);
+    cv.animating = false;
+    done && done();
+  });
+}
+
+/* ── Play a sequence of moves ── */
+function cvPlaySeq(moves, ms, onStep, onDone) {
+  var idx = 0;
+  function next() {
+    if (!cv.running) return;
+    if (idx >= moves.length) { onDone && onDone(); return; }
+    var mv = moves[idx];
+    if (onStep) onStep(idx, mv);
+    idx++;
+    cvExecMove(mv.face, mv.mod, ms, next);
+  }
+  next();
+}
+
+/* ── UI helpers ── */
+function cvSetStatus(txt) {
+  document.getElementById('cvStatus').textContent = txt;
+}
+
+function cvShowBtn(show, label, fn) {
+  var btn = document.getElementById('cvBtn');
+  btn.style.display = show ? 'block' : 'none';
+  if (label) btn.textContent = label;
+  if (fn)    btn.onclick = fn;
+}
+
+function cvHighlight(moves, current) {
+  var html = moves.map(function(mv, i) {
+    var col = colorize(mv.str || (mv.face + mv.mod));
+    if (i === current)
+      return '<span style="background:#282828;border-radius:4px;padding:0 3px;outline:2px solid var(--ac);outline-offset:1px">' + col + '</span>';
+    if (i < current)
+      return '<span style="opacity:.25">' + col + '</span>';
+    return '<span>' + col + '</span>';
+  }).join(' ');
+  document.getElementById('cvMoves').innerHTML = html;
+}
+
+/* ── Destroy renderer ── */
+function cvDestroy() {
+  cv.running   = false;
+  cv.animating = false;
+  cv.state     = 'idle';
+  if (cv.renderer) { cv.renderer.dispose(); cv.renderer = null; }
+  cv.scene = cv.camera = cv.pivot = null;
+  cv.cubies = [];
+}
+
+/* ── Open modal ── */
+function cvOpen(algoStr, algoName) {
+  cvDestroy();
+  cv.algoStr  = algoStr;
+  cv.algoName = algoName || '';
+  cv.moves    = cvParseAlgo(algoStr);
+  cv.invMoves = cvInvert(cv.moves);
+  cv.rotHistory = [];
+  cv.state    = 'setup';
+
+  document.getElementById('cvTitle').textContent = algoName || '';
+  document.getElementById('cvMoves').innerHTML   = colorize(algoStr);
+  cvSetStatus('Đang tải...');
+  cvShowBtn(false);
+
+  var modal = document.getElementById('cubeModal');
+  modal.classList.add('open');
+
+  cvLoadThree(function() {
+    /* Wait one frame so canvas has layout dimensions */
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        cvInitRenderer();
+        /* Play inverse to reach the "before" state */
+        if (cv.invMoves.length === 0) {
+          cv.state = 'ready';
+          cvHighlight(cv.moves, -1);
+          cvSetStatus('Nhấn ▶ Bắt đầu để xem công thức');
+          cvShowBtn(true, '▶ Bắt đầu', cvStart);
+          return;
+        }
+        cvSetStatus('Thiết lập trạng thái...');
+        cvPlaySeq(cv.invMoves, 90,
+          function(idx) {
+            cvSetStatus('Thiết lập: ' + (idx+1) + '/' + cv.invMoves.length);
+          },
+          function() {
+            cv.state = 'ready';
+            cvHighlight(cv.moves, -1);
+            cvSetStatus('Nhấn ▶ Bắt đầu để xem công thức');
+            cvShowBtn(true, '▶ Bắt đầu', cvStart);
+          }
+        );
+      });
+    });
+  });
+}
+
+/* ── Start playing original algorithm ── */
+function cvStart() {
+  if (cv.state !== 'ready') return;
+  cv.state = 'playing';
+  cvShowBtn(false);
+  var moves = cv.moves;
+
+  /* Undo any manual x/y rotations first, then play */
+  var undoMoves = cvInvert(cv.rotHistory);
+  cv.rotHistory = [];
+
+  function doPlay() {
+    cvPlaySeq(moves, 1200,
+      function(idx, mv) {
+        cvHighlight(moves, idx);
+        cvSetStatus('Bước ' + (idx+1) + '/' + moves.length + ' — ' + (mv.str||mv.face+mv.mod));
+      },
+      function() {
+        cv.state = 'done';
+        cvHighlight(moves, moves.length);
+        cvSetStatus('✓ Hoàn thành!');
+        cvShowBtn(true, '↺ Xem lại', function() {
+          cvOpen(cv.algoStr, cv.algoName);
+        });
+      }
+    );
+  }
+
+  if (undoMoves.length > 0) {
+    cvSetStatus('Đang căn lại góc nhìn...');
+    cvPlaySeq(undoMoves, 280, null, doPlay);
+  } else {
+    doPlay();
+  }
+}
+
+/* ── Manual whole-cube rotation ── */
+function cvRotate(axis, dir) {
+  if (!cv.running || cv.animating) return;
+  var face = axis === 'x' ? 'x' : 'y';
+  var mod  = dir < 0 ? "'" : '';
+  cv.rotHistory.push({face:face, mod:mod});
+  cvExecMove(face, mod, 400, null);
+}
+
+/* ── Close modal ── */
+function cvClose() {
+  cvDestroy();
+  document.getElementById('cubeModal').classList.remove('open');
 }
 
 window.onload = function() { switchTab('PLL'); };
